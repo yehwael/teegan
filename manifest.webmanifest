@@ -1,0 +1,12 @@
+{
+  "name": "متابعة الحلقات - تيجان النور",
+  "short_name": "الحلقات",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#1e7a9c",
+  "theme_color": "#1e7a9c",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
