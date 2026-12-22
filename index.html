@@ -12,12 +12,28 @@
 html,body{margin:0;height:100%;background:#1e7a9c}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-sizing:border-box}
 iframe{flex:1;border:0;width:100%;background:#fff}
-a{color:#fff;font:11px Tahoma,sans-serif;text-align:center;padding:2px}
+#ask{display:flex;gap:8px;align-items:center;justify-content:center;padding:4px;color:#fff;font:12px Tahoma,sans-serif}
+#ask[hidden]{display:none}
+#ask button{width:36px;height:28px;border:0;border-radius:6px;color:#fff;font-size:15px}
+#yes{background:#2e7d32}#no{background:#b3372f}
 </style>
 </head>
 <body>
 <iframe src="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec" title="متابعة الحلقات" allow="clipboard-write"></iframe>
-<a href="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec">مش ظاهر؟ افتح مباشرة</a>
+<div id="ask" hidden><span id="q">الموقع ظاهر؟</span><button id="yes" aria-label="ظاهر">✓</button><button id="no" aria-label="مش ظاهر">✗</button></div>
+<script>
+(function(){
+  var url="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec",ask=document.getElementById('ask'),tries=0,ok=false;
+  try{ok=localStorage.getItem('shown')==='1'}catch(e){}
+  ask.hidden=ok;
+  document.getElementById('yes').onclick=function(){ask.hidden=true;try{localStorage.setItem('shown','1')}catch(e){}};
+  document.getElementById('no').onclick=function(){
+    if(tries++){location.href=url;return}
+    document.querySelector('iframe').src=url;
+    document.getElementById('q').textContent='ظهر دلوقتي؟';
+  };
+})();
+</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
