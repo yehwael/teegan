@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#1e7a9c">
 <title>متابعة الحلقات</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="https://lh3.googleusercontent.com/d/1iubDsAnj8yjC_XBboXaaqeb6T2rRtvds=w800?authuser=0">
-<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1iubDsAnj8yjC_XBboXaaqeb6T2rRtvds=w800?authuser=0">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 html,body{margin:0;height:100%;background:#1e7a9c}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-sizing:border-box}
@@ -16,31 +16,59 @@ iframe{flex:1;border:0;width:100%;background:#fff}
 .bar{display:flex;gap:8px;align-items:center;justify-content:center;padding:4px;color:#fff;font:13px Tahoma,sans-serif}
 .bar button,.bar a{border:1px solid #fff8;border-radius:6px;background:none;color:#fff;font:inherit;padding:3px 12px;text-decoration:none}
 #plat{flex:1;display:flex;flex-direction:column}
+.load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#1e7a9c;color:#fff;font:700 15px Tahoma,sans-serif;transition:opacity .5s,transform .5s}
+.load.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#platLoad{top:44px}
+.ring{position:relative;width:128px;height:128px}
+.ring i{position:absolute;inset:0;border-radius:50%;border:4px solid transparent;border-top-color:#fff;border-bottom-color:#fff;animation:spin 1.4s linear infinite}
+.ring i:nth-child(2){inset:10px;border-color:transparent #ffd166;animation-duration:1.1s;animation-direction:reverse}
+.ring img,.ring b{position:absolute;inset:22px;width:84px;height:84px;border-radius:50%;background:#fff;animation:beat 1.6s ease-in-out infinite}
+.dots span{display:inline-block;animation:dot 1s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{50%{transform:scale(.9)}}
+@keyframes dot{50%{transform:translateY(-6px)}}
 </style>
 </head>
 <body>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec" title="متابعة الحلقات" allow="clipboard-write"></iframe>
 <div id="ask" class="bar" hidden><span id="q">الموقع ظاهر؟</span><button id="yes">✓</button><button id="no">✗</button></div>
 <div id="plat" hidden><div class="bar"><button id="back">→ رجوع</button><a href="https://script.google.com/macros/s/AKfycbwhibUukIG9Fx0egTSRlv2Ece4XpG378saoBJiqWITvnysSvwaHmDmcp8_JZN2DAUM/exec" target="_blank" rel="noopener">افتح لوحدها</a></div></div>
+<div id="load" class="load" role="status"><div class="ring"><i></i><i></i><img src="https://lh3.googleusercontent.com/d/1iubDsAnj8yjC_XBboXaaqeb6T2rRtvds=w800?authuser=0" alt=""></div><div>متابعة الحلقات <span class="dots"><span>•</span><span>•</span><span>•</span></span></div></div>
+<div id="platLoad" class="load out" role="status"><div class="ring"><i></i><i></i></div><div>بفتح المنصة…</div></div>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)},app=$('app'),plat=$('plat'),ask=$('ask'),tries=0,ok=false;
+  var $=function(i){return document.getElementById(i)},app=$('app'),plat=$('plat'),ask=$('ask'),load=$('load'),pl=$('platLoad'),tries=0,ok=false,timer;
   try{ok=localStorage.getItem('shown')==='1'}catch(e){}
   ask.hidden=ok;
+  function done(){load.classList.add('out')}
+  // لو الموقع ما بعتش إنه جهز (صفحة دخول مثلا) شاشة التحميل بتتشال لوحدها
+  app.addEventListener('load',function(){clearTimeout(timer);timer=setTimeout(done,6000)});
+  setTimeout(done,25000);
   $('yes').onclick=function(){ok=true;ask.hidden=true;try{localStorage.setItem('shown','1')}catch(e){}};
   $('no').onclick=function(){
     if(tries++){location.href="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec";return}
-    app.src=app.src;$('q').textContent='ظهر دلوقتي؟';
+    load.classList.remove('out');app.src=app.src;$('q').textContent='ظهر دلوقتي؟';
   };
   function show(p){
-    if(p&&!plat.querySelector('iframe')){var f=document.createElement('iframe');f.src="https://script.google.com/macros/s/AKfycbwhibUukIG9Fx0egTSRlv2Ece4XpG378saoBJiqWITvnysSvwaHmDmcp8_JZN2DAUM/exec";plat.appendChild(f)}
+    if(p&&!plat.querySelector('iframe')){
+      var f=document.createElement('iframe');
+      pl.classList.remove('out');
+      f.onload=function(){setTimeout(function(){pl.classList.add('out')},800)};
+      setTimeout(function(){pl.classList.add('out')},15000);
+      f.src="https://script.google.com/macros/s/AKfycbwhibUukIG9Fx0egTSRlv2Ece4XpG378saoBJiqWITvnysSvwaHmDmcp8_JZN2DAUM/exec";plat.appendChild(f);
+    }
+    if(!p)pl.classList.add('out');
+    var el=p?plat:app;
     plat.hidden=!p;app.hidden=p;ask.hidden=p||ok;
+    if(el.animate)el.animate([{opacity:0,transform:'translateX('+(p?-60:60)+'px)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'});
   }
   $('back').onclick=function(){show(false)};
   window.addEventListener('message',function(e){
     if(!/googleusercontent\.com$/.test(e.origin))return;
-    if(e.data==='hello')e.source.postMessage('wrapper',e.origin);
+    if(e.data==='hello'){e.source.postMessage('wrapper',e.origin);setTimeout(done,500)}
     if(e.data==='open-platform')show(true);
+    if(e.data&&typeof e.data.title==='string')document.title=e.data.title;
   });
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
