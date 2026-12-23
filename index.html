@@ -12,28 +12,38 @@
 html,body{margin:0;height:100%;background:#1e7a9c}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-sizing:border-box}
 iframe{flex:1;border:0;width:100%;background:#fff}
-#ask{display:flex;gap:8px;align-items:center;justify-content:center;padding:4px;color:#fff;font:12px Tahoma,sans-serif}
-#ask[hidden]{display:none}
-#ask button{width:36px;height:28px;border:0;border-radius:6px;color:#fff;font-size:15px}
-#yes{background:#2e7d32}#no{background:#b3372f}
+[hidden]{display:none!important}
+.bar{display:flex;gap:8px;align-items:center;justify-content:center;padding:4px;color:#fff;font:13px Tahoma,sans-serif}
+.bar button,.bar a{border:1px solid #fff8;border-radius:6px;background:none;color:#fff;font:inherit;padding:3px 12px;text-decoration:none}
+#plat{flex:1;display:flex;flex-direction:column}
 </style>
 </head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec" title="متابعة الحلقات" allow="clipboard-write"></iframe>
-<div id="ask" hidden><span id="q">الموقع ظاهر؟</span><button id="yes" aria-label="ظاهر">✓</button><button id="no" aria-label="مش ظاهر">✗</button></div>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec" title="متابعة الحلقات" allow="clipboard-write"></iframe>
+<div id="ask" class="bar" hidden><span id="q">الموقع ظاهر؟</span><button id="yes">✓</button><button id="no">✗</button></div>
+<div id="plat" hidden><div class="bar"><button id="back">→ رجوع</button><a href="https://script.google.com/macros/s/AKfycbwhibUukIG9Fx0egTSRlv2Ece4XpG378saoBJiqWITvnysSvwaHmDmcp8_JZN2DAUM/exec" target="_blank" rel="noopener">افتح لوحدها</a></div></div>
 <script>
 (function(){
-  var url="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec",ask=document.getElementById('ask'),tries=0,ok=false;
+  var $=function(i){return document.getElementById(i)},app=$('app'),plat=$('plat'),ask=$('ask'),tries=0,ok=false;
   try{ok=localStorage.getItem('shown')==='1'}catch(e){}
   ask.hidden=ok;
-  document.getElementById('yes').onclick=function(){ask.hidden=true;try{localStorage.setItem('shown','1')}catch(e){}};
-  document.getElementById('no').onclick=function(){
-    if(tries++){location.href=url;return}
-    document.querySelector('iframe').src=url;
-    document.getElementById('q').textContent='ظهر دلوقتي؟';
+  $('yes').onclick=function(){ok=true;ask.hidden=true;try{localStorage.setItem('shown','1')}catch(e){}};
+  $('no').onclick=function(){
+    if(tries++){location.href="https://script.google.com/macros/s/AKfycbwPSmYkkcDx7DVfCF7r5MAmA1X9k8pyeqgQE3Hvqam-36umjpE6dcpd7t1kBIrcH2I6pA/exec";return}
+    app.src=app.src;$('q').textContent='ظهر دلوقتي؟';
   };
+  function show(p){
+    if(p&&!plat.querySelector('iframe')){var f=document.createElement('iframe');f.src="https://script.google.com/macros/s/AKfycbwhibUukIG9Fx0egTSRlv2Ece4XpG378saoBJiqWITvnysSvwaHmDmcp8_JZN2DAUM/exec";plat.appendChild(f)}
+    plat.hidden=!p;app.hidden=p;ask.hidden=p||ok;
+  }
+  $('back').onclick=function(){show(false)};
+  window.addEventListener('message',function(e){
+    if(!/googleusercontent\.com$/.test(e.origin))return;
+    if(e.data==='hello')e.source.postMessage('wrapper',e.origin);
+    if(e.data==='open-platform')show(true);
+  });
 })();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
